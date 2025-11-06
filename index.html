@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pacmini</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Pacmini 🟡</h1>
+  <canvas id="game" width="400" height="400"></canvas>
+  <p>Use as setas do teclado para mover o Pacmini.</p>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    const tileSize = 40;
+    const rows = 10;
+    const cols = 10;
+
+    const walls = [
+      [1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,1,0,0,0,0,1],
+      [1,0,1,0,1,0,1,1,0,1],
+      [1,0,1,0,0,0,0,1,0,1],
+      [1,0,1,1,1,1,0,1,0,1],
+      [1,0,0,0,0,1,0,1,0,1],
+      [1,0,1,1,0,0,0,1,0,1],
+      [1,0,0,1,0,1,0,0,0,1],
+      [1,0,0,0,0,0,0,0,0,1],
+      [1,1,1,1,1,1,1,1,1,1]
+    ];
+
+    const pac = { x: 1, y: 1, color: "#FFD93D" };
+
+    function drawMap() {
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          if (walls[y][x] === 1) {
+            ctx.fillStyle = "#1E3A8A";
+            ctx.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
+          } else {
+            ctx.fillStyle = "#0F172A";
+            ctx.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
+          }
+        }
+      }
+    }
+
+    function drawPac() {
+      const px = pac.x * tileSize + tileSize / 2;
+      const py = pac.y * tileSize + tileSize / 2;
+      ctx.beginPath();
+      ctx.arc(px, py, tileSize / 2.5, 0.25 * Math.PI, 1.75 * Math.PI);
+      ctx.lineTo(px, py);
+      ctx.fillStyle = pac.color;
+      ctx.fill();
+    }
+
+    function canMove(nx, ny) {
+      return walls[ny] && walls[ny][nx] === 0;
+    }
+
+    document.addEventListener("keydown", e => {
+      let nx = pac.x;
+      let ny = pac.y;
+      if (e.key === "ArrowUp") ny--;
+      if (e.key === "ArrowDown") ny++;
+      if (e.key === "ArrowLeft") nx--;
+      if (e.key === "ArrowRight") nx++;
+      if (canMove(nx, ny)) {
+        pac.x = nx;
+        pac.y = ny;
+      }
+    });
+
+    function loop() {
+      drawMap();
+      drawPac();
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
+</body>
+</html>
